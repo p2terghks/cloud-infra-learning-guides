@@ -1,0 +1,57 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>그림으로 배우는 쿠버네티스</title><style>:root{color-scheme:dark;font:16px/1.75 system-ui,sans-serif;color:#eff0f6;background:#000}*{box-sizing:border-box}body{margin:0}header{background:#241d39;padding:3.6rem 0}main,header div{width:min(940px,calc(100% - 2rem));margin:auto}h1{font-size:clamp(2rem,6vw,3.8rem);margin:0;line-height:1.2}h2,h3{line-height:1.4}h2{margin-top:0}section{background:#111315;border:1px solid #36333e;border-radius:18px;padding:clamp(1rem,4vw,2rem);margin:1.5rem 0}a{color:#cbb5ff}nav,.tabs{display:flex;gap:.65rem;flex-wrap:wrap;margin:1rem 0}nav a,label{padding:.4rem .8rem}code{color:#a8deff;font-family:Consolas,monospace;overflow-wrap:anywhere}pre{background:#1a2029;padding:1rem;border-radius:10px;overflow:auto}pre b{color:#cfadff}pre i{color:#b5e7af;font-style:normal}label{display:inline-flex;align-items:center;min-height:44px;border:1px solid #63606c;border-radius:8px;cursor:pointer}fieldset{border:0;margin:0;padding:0;min-width:0}input{position:absolute;opacity:0;width:1px;height:1px}.panel{display:none;border-left:3px solid #bca2ff;padding:.2rem 1rem;background:#201d28}.panel h3{margin-bottom:0}table{border-collapse:collapse;width:100%}td,th{text-align:left;vertical-align:top;padding:.55rem;border-bottom:1px solid #353740}th:first-child{width:43%}summary{cursor:pointer;color:#d7c8ff;padding:.6rem 0}dt{font-weight:bold;color:#decafa}dd{margin:0 0 .8rem}.diagram{padding:1rem;background:#201d28;border-radius:10px;line-height:2}.diagram strong{color:#d2b9ff}
+#s0:checked~.tabs label[for=s0]{background:#513b74;border-color:#cbb5ff}#s0:focus-visible~.tabs label[for=s0]{outline:3px solid #ffda93}#s0:checked~#p0{display:block}
+#s1:checked~.tabs label[for=s1]{background:#513b74;border-color:#cbb5ff}#s1:focus-visible~.tabs label[for=s1]{outline:3px solid #ffda93}#s1:checked~#p1{display:block}
+#s2:checked~.tabs label[for=s2]{background:#513b74;border-color:#cbb5ff}#s2:focus-visible~.tabs label[for=s2]{outline:3px solid #ffda93}#s2:checked~#p2{display:block}
+#s3:checked~.tabs label[for=s3]{background:#513b74;border-color:#cbb5ff}#s3:focus-visible~.tabs label[for=s3]{outline:3px solid #ffda93}#s3:checked~#p3{display:block}
+#s4:checked~.tabs label[for=s4]{background:#513b74;border-color:#cbb5ff}#s4:focus-visible~.tabs label[for=s4]{outline:3px solid #ffda93}#s4:checked~#p4{display:block}
+header{background:#142e49}.pair{display:flex;gap:.65rem;flex-wrap:wrap}.pair strong{background:#17334a;border:1px solid #507695;border-radius:10px;padding:.55rem 1rem}.panel{padding:.7rem 1rem}.panel h3{margin-top:.25rem}.route{color:#ace2ff}pre b{color:#cdb4ff}
+</style><header><div><h1>그림으로 배우는 쿠버네티스</h1><p>웹 서버를 두 개 띄우면, 하나가 사라졌을 때 누가 다시 만들까?</p></div></header><main><nav aria-label="목차"><a href="#flow">배포 흐름</a><a href="#lab">로컬 실습</a><a href="#ops">운영 설계</a><a href="#debug">문제 해결</a></nav>
+<section><h2>이미지를 만든 다음에 맡기는 일</h2><p>Docker로 웹 서버 이미지를 만들었다고 가정해 보세요. 서버가 여러 대라면 어디에서 실행할지, 몇 개를 유지할지, 새 버전을 어떻게 교체할지 정해야 합니다. <strong>쿠버네티스(Kubernetes, K8s)</strong>는 원하는 상태를 받아 현재 상태를 계속 관찰하고 둘의 차이를 줄입니다.</p><div class="diagram"><strong>클러스터</strong> = 제어 영역(상태 저장·배치 결정) + 워커 노드(앱 실행)<br>워커 노드 → Pod → 하나 이상의 컨테이너</div><p><strong>Pod</strong>는 쿠버네티스가 배치하는 최소 단위입니다. 같은 Pod의 컨테이너는 네트워크 공간을 공유합니다. 이 예제에서 복제 수를 2로 지정하면 Nginx 컨테이너 하나씩을 담은 Pod가 두 개 생깁니다. 두 Pod가 서로 다른 노드에 놓인다는 보장은 없습니다.</p></section>
+<section id="flow"><h2>배포에서 버전 교체까지</h2><fieldset><legend>단계를 눌러 Pod와 요청 경로의 변화를 확인하세요.</legend><input id="s0" name="stage" type="radio" checked><input id="s1" name="stage" type="radio" ><input id="s2" name="stage" type="radio" ><input id="s3" name="stage" type="radio" ><input id="s4" name="stage" type="radio" ><div class="tabs"><label for="s0">1 · 배포 선언</label><label for="s1">2 · Pod 생성</label><label for="s2">3 · 요청 전달</label><label for="s3">4 · 장애 복구</label><label for="s4">5 · 롤링 업데이트</label></div><article class="panel" id="p0"><h3>배포 선언</h3><div class="pair"><strong>목표 2개</strong><strong>현재 0개</strong></div><p class="route">kubectl apply → API 서버 → Deployment</p><p>이미지와 복제 수를 YAML에 적어 제출합니다. API 서버가 요청을 받아 저장해도 컨테이너가 실행되기까지는 시간이 걸립니다.</p></article><article class="panel" id="p1"><h3>Pod 생성</h3><div class="pair"><strong>Pod A · 준비 완료</strong><strong>Pod B · 준비 완료</strong></div><p class="route">Deployment → ReplicaSet → Pod A, Pod B</p><p>Deployment가 ReplicaSet을 관리하고 ReplicaSet이 Pod 수를 맞춥니다. 스케줄러가 노드를 배정하면 해당 노드의 kubelet이 컨테이너 실행을 관리합니다.</p></article><article class="panel" id="p2"><h3>요청 전달</h3><div class="pair"><strong>web · 안정된 주소</strong><strong>A 또는 B · 응답</strong></div><p class="route">클러스터 내부 클라이언트 → Service web:80 → 준비된 Pod:80</p><p>Service가 app=web 레이블을 가진 Pod를 선택합니다. 준비 검사를 통과한 Pod가 연결 대상에 포함됩니다. Pod가 교체되어 IP가 바뀌어도 클라이언트는 web이라는 이름을 계속 사용합니다.</p></article><article class="panel" id="p3"><h3>장애 복구</h3><div class="pair"><strong>Pod A · 삭제됨</strong><strong>새 Pod C · 준비 중</strong></div><p class="route">Pod B가 요청 처리 → Pod C 준비 완료 → B와 C가 요청 처리</p><p>Pod 하나가 삭제되면 ReplicaSet이 새 Pod를 만듭니다. 같은 Pod 안에서 프로세스만 종료된 경우에는 kubelet이 재시작 정책에 따라 컨테이너를 다시 시작할 수 있습니다.</p></article><article class="panel" id="p4"><h3>롤링 업데이트</h3><div class="pair"><strong>이전 버전 · 축소</strong><strong>새 버전 · 확대</strong></div><p class="route">새 ReplicaSet 생성 → 새 Pod 준비 확인 → 이전 Pod 단계적 종료</p><p>Deployment의 이미지가 바뀌면 새 버전의 Pod를 단계적으로 늘립니다. 준비 검사가 실패하면 배포 진행 상태를 확인하고 원인을 수정하거나 이전 버전으로 되돌릴 수 있습니다.</p></article></fieldset><p><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">공식 Deployment 설명</a> · <a href="https://kubernetes.io/docs/concepts/services-networking/service/">공식 Service 설명</a></p></section>
+<section id="lab"><h2>로컬 실습 · Nginx 두 개에 이름 하나 붙이기</h2><h3>1. 연결할 클러스터 확인</h3><p>준비물은 kubectl과 실행 중인 로컬 학습용 클러스터입니다. Docker Desktop의 Kubernetes 또는 minikube를 사용할 수 있습니다. 아래 첫 명령에서 대상이 학습용인지 확인하고, 노드 상태가 Ready이면 새 실습용 네임스페이스를 만드세요.</p><pre><code><b>kubectl</b> config current-context
+<b>kubectl</b> get nodes
+<b>kubectl</b> create namespace k8s-web-lab</code></pre><h3>2. web.yaml 작성</h3><p>아래 두 리소스를 <code>web.yaml</code> 하나에 저장합니다. <code>---</code>는 문서 경계입니다. Deployment의 Pod 템플릿과 Service의 선택 조건에서 <code>app: web</code>이 어떻게 연결되는지 살펴보세요.</p><pre><code><b>apiVersion</b>: apps/v1
+<b>kind</b>: Deployment
+<b>metadata</b>:
+  <b>name</b>: web
+<b>spec</b>:
+  <b>replicas</b>: 2
+  <b>selector</b>:
+    <b>matchLabels</b>:
+      <b>app</b>: web
+  <b>template</b>:
+    <b>metadata</b>:
+      <b>labels</b>:
+        <b>app</b>: web
+    <b>spec</b>:
+      <b>containers</b>:
+        - <b>name</b>: nginx
+          <b>image</b>: nginx:stable-alpine
+          <b>ports</b>:
+            - <b>containerPort</b>: 80
+          <b>readinessProbe</b>:
+            <b>httpGet</b>:
+              <b>path</b>: /
+              <b>port</b>: 80
+---
+<b>apiVersion</b>: v1
+<b>kind</b>: Service
+<b>metadata</b>:
+  <b>name</b>: web
+<b>spec</b>:
+  <b>type</b>: ClusterIP
+  <b>selector</b>:
+    <b>app</b>: web
+  <b>ports</b>:
+    - <b>port</b>: 80
+      <b>targetPort</b>: 80</code></pre><p><code>replicas</code>는 목표 Pod 수, <code>readinessProbe</code>는 요청을 받을 준비가 되었는지 확인하는 검사입니다. Service의 <code>port</code>는 클라이언트가 연결하는 포트, <code>targetPort</code>는 Pod에서 실제로 요청을 받는 포트입니다.</p><h3>3. 배포하고 결과 관찰</h3><pre><code><b>kubectl</b> -n k8s-web-lab apply -f web.yaml
+<b>kubectl</b> -n k8s-web-lab rollout status deployment/web
+<b>kubectl</b> -n k8s-web-lab get deploy,rs,pods,svc
+<b>kubectl</b> -n k8s-web-lab get endpointslices -l kubernetes.io/service-name=web</code></pre><p>Deployment의 READY가 <code>2/2</code>인지, Service가 가리키는 EndpointSlice에 Pod 주소가 등록됐는지 확인합니다. 기본 ClusterIP는 클러스터 내부 주소입니다.</p><h3>4. 브라우저로 확인</h3><pre><code><b>kubectl</b> -n k8s-web-lab port-forward service/web 8080:80</code></pre><p>터미널을 열어 둔 채 브라우저에서 <code>http://127.0.0.1:8080</code>을 여세요. Nginx 환영 화면이 보이면 선택된 Pod까지 연결된 것입니다. 이 명령은 한 Pod에 임시 터널을 연결합니다. 확인 후 Ctrl+C로 닫으세요.</p><h3>5. 복제 수와 버전 바꾸기</h3><pre><code><b>kubectl</b> -n k8s-web-lab scale deployment/web --replicas=3
+<b>kubectl</b> -n k8s-web-lab get pods
+<b>kubectl</b> -n k8s-web-lab set image deployment/web nginx=nginx:mainline-alpine
+<b>kubectl</b> -n k8s-web-lab rollout status deployment/web
+<b>kubectl</b> -n k8s-web-lab rollout history deployment/web
+<b>kubectl</b> -n k8s-web-lab rollout undo deployment/web</code></pre><p>scale은 복제 수를, set image는 Pod 템플릿을 바꿉니다. undo는 이전 Pod 템플릿을 복원하며 복제 수는 3으로 유지됩니다. 명령으로 바꾼 설정을 계속 사용할 때에는 Git의 YAML에도 반영하세요.</p><h3>6. 실습 정리</h3><p>아래 명령은 이번에 만든 네임스페이스와 그 안의 리소스를 모두 삭제합니다.</p><pre><code><b>kubectl</b> delete namespace k8s-web-lab</code></pre></section>
+<section id="ops"><h2>예약 앱을 클라우드에 배치한다면</h2><div class="diagram"><strong>외부 요청</strong> → HTTPS 진입점 → Service → 예약 API Pod → 관리형 DB</div><dl><dt>외부 진입점</dt><dd>클러스터에 맞는 Gateway 또는 Ingress 컨트롤러로 도메인, TLS 인증서, 라우팅을 구성합니다. 여러 Pod가 같은 DB를 사용하면 어느 Pod가 요청을 받아도 예약 기록을 조회할 수 있습니다.</dd><dt>설정과 저장 공간</dt><dd>일반 설정은 ConfigMap, 자격 증명은 접근을 제한한 Secret이나 외부 비밀 저장소로 전달합니다. Pod가 교체돼도 보존해야 하는 파일은 용도에 맞게 영구 볼륨이나 객체 저장소에 둡니다.</dd><dt>자원과 자동 확장</dt><dd>requests는 스케줄러가 배치할 때 고려하는 자원량이고 limits는 실행 중 적용할 상한입니다. 수평 자동 확장(HPA)을 쓰려면 관련 지표 수집을 준비하고, 최대 Pod 수에서도 DB 연결 한도를 지키는지 확인합니다.</dd><dt>도구 연결</dt><dd>Git으로 앱과 배포 설정을 관리하고, Docker로 이미지를 만들어 레지스트리에 올립니다. Terraform으로 클러스터와 네트워크를 준비하고, Kubernetes Deployment에서 배포할 이미지 버전을 지정합니다. 운영에서는 이미지 다이제스트로 배포 대상을 고정할 수 있습니다.</dd></dl></section>
+<section id="debug"><h2>증상별로 어디부터 볼까?</h2><p>아래 명령의 POD는 <code>kubectl -n k8s-web-lab get pods</code>에 표시된 실제 이름으로 바꾸세요.</p><details><summary>Pod가 Pending에서 멈춰요.</summary><p><code>kubectl -n k8s-web-lab describe pod POD</code>의 Events에서 노드 자원 부족, 배치 조건, 볼륨 연결 대기 여부를 확인하세요.</p></details><details><summary>ImagePullBackOff 또는 CrashLoopBackOff가 보여요.</summary><p>ImagePullBackOff라면 describe의 이벤트에서 이미지 이름·태그·레지스트리 접근 권한을 확인하세요. 컨테이너가 반복 종료된다면 <code>kubectl -n k8s-web-lab logs POD --previous</code>로 직전 실행의 오류를 읽으세요.</p></details><details><summary>Pod는 Running인데 Service에 응답이 없어요.</summary><p>Pod의 READY, Service의 selector, Pod의 labels, EndpointSlice 순으로 확인하세요. 대상 주소가 있는데도 실패하면 targetPort와 앱이 실제로 듣는 포트를 비교하세요.</p></details></section></main></html>

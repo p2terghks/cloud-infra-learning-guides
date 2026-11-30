@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림으로 배우는 Docker</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#edf0f5;background:#000;line-height:1.65}
+*{box-sizing:border-box}body{margin:0}header{background:#153e35;color:#fff;padding:clamp(2rem,7vw,5rem) 0}main,header>div{width:min(940px,calc(100% - 2rem));margin:auto}
+h1{font-size:clamp(2rem,6vw,4rem);line-height:1.15;margin:0}h2{line-height:1.3;margin-top:0}p{margin:.6rem 0}section{margin:2rem 0;padding:clamp(1rem,4vw,2rem);background:#111315;border:1px solid #30363d;border-radius:18px}
+code{font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere;color:#9cdcff;background:#202b38;border-radius:.3em;padding:.1em .3em}code .option{color:#f9cf85}code .argument{color:#b3f0b3}
+.flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr auto 1fr;align-items:center;gap:.5rem;margin:1rem 0}.node{background:#1c2228;padding:.8rem;border:2px solid transparent;border-radius:12px}.node strong,.node span{display:block}
+.step-picker{border:0;padding:0;margin:0;min-width:0}.step-picker legend{padding:0}.step-picker input{position:absolute;width:1px;height:1px;opacity:0}
+.arrow,.reset{display:inline-flex;align-items:center;justify-content:center;gap:.25rem;min-height:44px;padding:.3rem .5rem;border:1px solid #506779;border-radius:8px;background:#1a2630;color:#a9e3fc;cursor:pointer}.arrow span{font-size:1.2rem}.arrow:hover,.reset:hover{background:#2a3e4d}
+#start:focus-visible ~ .reset,#build:focus-visible ~ .flow [for=build],#run:focus-visible ~ .flow [for=run],#stop:focus-visible ~ .flow [for=stop]{outline:3px solid #ffd181;outline-offset:3px}
+#start:checked ~ .flow #step0,#build:checked ~ .flow #step1,#run:checked ~ .flow #step2,#stop:checked ~ .flow #step3{background:#183a30;border-color:#70dda9}
+#build:checked ~ .flow [for=build],#run:checked ~ .flow [for=run],#stop:checked ~ .flow [for=stop]{border-color:#70dda9}
+.step-detail{min-height:4em;margin:.75rem 0}.step-detail p{display:none}
+#start:checked ~ .step-detail .start-detail,#build:checked ~ .step-detail .build-detail,#run:checked ~ .step-detail .run-detail,#stop:checked ~ .step-detail .stop-detail{display:block}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:.55rem .4rem;vertical-align:top;border-bottom:1px solid #30363d}th:first-child{width:42%}
+svg{display:block;width:100%;height:auto;background:#1c2228;border-radius:12px;margin:1rem 0}svg text{font:17px system-ui,sans-serif;fill:#edf0f5}
+@media(max-width:650px){.flow{grid-template-columns:1fr}.arrow{display:flex;justify-content:center;gap:.5rem;align-items:center}.arrow span{transform:rotate(90deg)}}
+</style>
+<style>
+header{background:#122b43}pre{background:#151e28;padding:1rem;border-radius:10px;overflow:auto}pre code{padding:0;background:transparent}dt{font-weight:700}dd{margin:0 0 .7rem}.topology{max-width:650px}
+</style>
+<header><div><h1>그림으로 배우는 Docker</h1><p>Dockerfile로 이미지를 만들고, 컨테이너로 실행하기</p></div></header>
+<main>
+<section>
+<h2>Docker는 어떤 일을 할까?</h2>
+<p>Docker는 앱과 실행에 필요한 환경을 이미지로 묶고, 그 이미지로 컨테이너를 실행하는 도구입니다. 같은 이미지를 사용하면 다른 컴퓨터에서도 같은 실행 환경을 갖추기 쉽습니다.</p>
+<dl>
+<dt>Dockerfile — 이미지 제작 설명서</dt><dd>어떤 기본 이미지를 쓰고 어떤 파일을 넣을지 적습니다.</dd>
+<dt>이미지 — 실행에 필요한 파일과 설정의 묶음</dt><dd>이미지 하나로 컨테이너를 여러 개 만들 수 있습니다.</dd>
+<dt>컨테이너 — 이미지로 만든 개별 실행 환경</dt><dd>컨테이너마다 이름과 상태가 있습니다. 멈춘 컨테이너를 다시 시작할 수도 있습니다.</dd>
+<dt>레지스트리 — 이미지를 내려받거나 공유하는 곳</dt><dd>Docker Hub가 대표적인 레지스트리입니다.</dd>
+</dl>
+</section>
+<section><h2>Dockerfile에서 컨테이너까지</h2>
+<fieldset class="step-picker">
+<legend>그림 속 명령어를 눌러 각 단계에서 무엇이 생기는지 확인하세요.</legend>
+<input type="radio" name="step" id="start" checked>
+<input type="radio" name="step" id="build" aria-describedby="build-detail">
+<input type="radio" name="step" id="run" aria-describedby="run-detail">
+<input type="radio" name="step" id="stop" aria-describedby="stop-detail">
+<div class="flow" aria-label="Dockerfile에서 이미지를 빌드하고 컨테이너를 실행한 뒤 중지하는 흐름">
+<div class="node" id="step0"><strong>Dockerfile</strong><span>이미지 제작 설명서</span></div>
+<label class="arrow" for="build"><code>docker build</code><span aria-hidden="true">→</span></label>
+<div class="node" id="step1"><strong>이미지</strong><span>my-web:1</span></div>
+<label class="arrow" for="run"><code>docker run</code><span aria-hidden="true">→</span></label>
+<div class="node" id="step2"><strong>실행 중</strong><span>web 컨테이너</span></div>
+<label class="arrow" for="stop"><code>docker stop</code><span aria-hidden="true">→</span></label>
+<div class="node" id="step3"><strong>중지됨</strong><span>web 컨테이너</span></div>
+</div>
+<div class="step-detail">
+<p class="start-detail">Dockerfile과 웹 페이지 파일을 준비했습니다. <code>docker build</code>를 눌러 이미지를 만들어 보세요.</p>
+<p class="build-detail" id="build-detail"><code>docker build <span class="option">-t</span> <span class="argument">my-web:1</span> .</code>은 현재 폴더를 빌드에 사용해 <code>my-web:1</code> 이미지를 만듭니다.</p>
+<p class="run-detail" id="run-detail"><code>docker run <span class="option">-d --name</span> <span class="argument">web</span> <span class="option">-p</span> <span class="argument">127.0.0.1:8080:80 my-web:1</span></code>은 이미지로 <code>web</code> 컨테이너를 만들어 백그라운드에서 실행합니다.</p>
+<p class="stop-detail" id="stop-detail"><code>docker stop <span class="argument">web</span></code>은 웹 서버를 중지합니다. 이미지와 컨테이너는 남아 있어서 <code>docker start web</code>으로 다시 시작할 수 있습니다.</p>
+</div>
+<label class="reset" for="start">처음부터</label>
+</fieldset>
+</section>
+<section>
+<h2>브라우저는 컨테이너에 어떻게 접속할까?</h2>
+<p><code>-p 127.0.0.1:8080:80</code>을 지정하면 내 컴퓨터의 <code>127.0.0.1:8080</code>에 들어온 요청이 컨테이너 내부의 <code>80</code>번 포트로 전달됩니다.</p>
+<svg class="topology" viewBox="0 0 520 180" role="img" aria-labelledby="port-title">
+<title id="port-title">브라우저 요청이 호스트 8080번 포트를 거쳐 컨테이너 80번 포트로 전달되는 그림</title>
+<g fill="#182e3c" stroke="#657e93"><rect x="14" y="52" width="138" height="76" rx="10"/><rect x="192" y="52" width="136" height="76" rx="10"/><rect x="368" y="52" width="138" height="76" rx="10"/></g>
+<g text-anchor="middle"><text x="83" y="82">브라우저</text><text x="83" y="108">127.0.0.1:8080</text><text x="260" y="82">내 컴퓨터</text><text x="260" y="108">포트 8080</text><text x="437" y="82">컨테이너</text><text x="437" y="108">포트 80</text></g>
+<path d="M157 90h26m-8-7 8 7-8 7m158-7h26m-8-7 8 7-8 7" fill="none" stroke="#70dda9" stroke-width="3"/>
+</svg>
+</section>
+<section><h2>자주 쓰는 Docker 명령어</h2>
+<table><thead><tr><th scope="col">명령어</th><th scope="col">하는 일</th></tr></thead><tbody>
+<tr><td><code>docker pull <span class="argument">nginx:alpine</span></code></td><td>레지스트리에서 이미지를 내려받습니다.</td></tr>
+<tr><td><code>docker build <span class="option">-t</span> <span class="argument">my-web:1</span> .</code></td><td>현재 폴더의 Dockerfile을 사용해 이미지를 만듭니다. <code>-t</code>로 이미지 이름과 태그를 지정합니다.</td></tr>
+<tr><td><code>docker image ls</code></td><td>내 컴퓨터에 있는 이미지 목록을 봅니다.</td></tr>
+<tr><td><code>docker run <span class="argument">이미지</span></code></td><td>이미지로 새 컨테이너를 만들고 시작합니다.</td></tr>
+<tr><td><code>docker ps <span class="option">-a</span></code></td><td>중지된 것까지 모든 컨테이너를 봅니다. <code>-a</code>를 빼면 실행 중인 것만 표시됩니다.</td></tr>
+<tr><td><code>docker logs <span class="argument">web</span></code></td><td><code>web</code>의 로그를 확인합니다.</td></tr>
+<tr><td><code>docker exec <span class="option">-it</span> <span class="argument">web sh</span></code></td><td>실행 중인 <code>web</code>에서 셸을 엽니다. 컨테이너에 <code>sh</code>가 있어야 합니다.</td></tr>
+<tr><td><code>docker stop <span class="argument">web</span></code></td><td>실행 중인 <code>web</code>을 중지합니다.</td></tr>
+<tr><td><code>docker start <span class="argument">web</span></code></td><td>이미 만들어 둔 <code>web</code>을 다시 시작합니다.</td></tr>
+<tr><td><code>docker rm <span class="argument">web</span></code></td><td>중지된 <code>web</code>을 삭제합니다. 컨테이너 안에만 저장한 변경도 사라집니다.</td></tr>
+</tbody></table>
+</section>
+<section><h2>실습으로 웹 페이지 띄우기</h2>
+<p>Docker가 실행 중인 상태에서 새 폴더에 <code>index.html</code>과 확장자 없는 <code>Dockerfile</code>을 만드세요. <code>index.html</code>에는 <code>&lt;h1&gt;Hello Docker&lt;/h1&gt;</code>를 넣으세요.</p>
+<pre aria-label="Dockerfile"><code><span class="option">FROM</span> <span class="argument">nginx:alpine</span>
+<span class="option">COPY</span> index.html /usr/share/nginx/html/index.html</code></pre>
+<p>그 폴더에서 아래 두 줄을 실행하고 브라우저에서 <code>http://127.0.0.1:8080</code>을 열면 페이지가 표시됩니다.</p>
+<pre aria-label="이미지 빌드와 컨테이너 실행 명령"><code>docker build <span class="option">-t</span> <span class="argument">my-web:1</span> .
+docker run <span class="option">-d --name</span> <span class="argument">web</span> <span class="option">-p</span> <span class="argument">127.0.0.1:8080:80 my-web:1</span></code></pre>
+<p>실습을 마치면 <code>docker stop web</code>으로 중지하세요. 이름을 재사용하려면 중지 후 <code>docker rm web</code>을 실행하세요.</p>
+</section>
+</main>
+</html>
