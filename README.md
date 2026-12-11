@@ -9,3 +9,4 @@
 | 3 | [Terraform](https://p2terghks.github.io/cloud-infra-learning-guides/terraform.html) |
 | 4 | [클라우드 구성 설계](https://p2terghks.github.io/cloud-infra-learning-guides/cloud-design.html) |
 | 5 | [쿠버네티스](https://p2terghks.github.io/cloud-infra-learning-guides/kubernetes.html) |
+| 6 | [AWS 인프라 실습 가이드 · 서브넷부터 장애 복구까지](https://p2terghks.github.io/cloud-infra-learning-guides/aws-infra-guide.html) |
