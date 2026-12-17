@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>리눅스마스터 명령어 정리 | 2급·1급 학습 가이드</title>
+<style>
+:root{--ink:#192f48;--muted:#607188;--blue:#1d5eb7;--line:#dce5ef;--pale:#f4f8fc;--white:#fff;--green:#087c64;--night:#11283e}
+*{box-sizing:border-box}body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.7 "Malgun Gothic","맑은 고딕",system-ui,sans-serif;word-break:keep-all}html{scroll-behavior:smooth;scroll-padding-top:110px}a{color:var(--blue);text-underline-offset:3px}button,input{font:inherit}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(36px,5vw,63px);letter-spacing:-.06em;line-height:1.14;margin-bottom:17px}h2{font-size:27px;letter-spacing:-.05em;line-height:1.3;margin-bottom:12px}h3{font-size:17px;letter-spacing:-.03em;margin-bottom:10px}code{font:14px/1.55 Consolas,"Courier New",monospace;word-break:normal}header{background:linear-gradient(115deg,#11283e,#164f7b 75%,#076a6b);color:white;padding:48px 24px 42px}.hero{max-width:1250px;margin:auto;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:30px}.hero p{font-size:17px;color:#d4e6f5;margin-bottom:0}.eyebrow{font:700 12px/1.5 Consolas,monospace;color:#95dfef;letter-spacing:2px;margin:0 0 15px}.terminal{background:#0b2034;border:1px solid #47728e;border-radius:15px;overflow:hidden;box-shadow:0 12px 35px #0003;min-width:0}.terminal .bar{background:#203e54;color:#b7ccda;padding:9px 15px;font:12px Consolas,monospace;display:flex;gap:7px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:#7ce0a9}.dot:nth-child(2){background:#f9d17b}.dot:nth-child(3){background:#e8888b}.terminal pre{white-space:pre-wrap;margin:0;padding:18px;color:#e9f4fa;font:14px/1.65 Consolas,monospace}.prompt{color:#7be5b6}.shell-muted{color:#8fb5cc}.shell-blue{color:#84cafa}
+.layout{max-width:1300px;margin:auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:25px;padding:24px 22px 60px}.sidebar{align-self:start;position:sticky;top:14px;background:white;border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 28px);overflow:auto;padding:15px}.sidebar h3{font-size:14px;color:var(--muted);padding:0 9px;margin-bottom:10px}.sidebar a{display:block;font-size:13px;color:#344c66;text-decoration:none;border-radius:7px;padding:7px 9px;line-height:1.45}.sidebar a:hover{background:#eaf3ff;color:var(--blue)}main{min-width:0}.controls{position:sticky;top:0;z-index:3;background:#f4f8fcf7;padding:12px 0 11px;backdrop-filter:blur(8px)}.search{display:flex;gap:8px;align-items:center}.search input{min-width:0;flex:1;padding:12px 14px;border-radius:11px;border:1px solid #a7bdd5;background:white;color:var(--ink)}.search button,.filters button,.copy{border:1px solid #b7c9da;background:white;color:#244f77;border-radius:8px;cursor:pointer;font-weight:700;padding:8px 11px}.search button:hover,.filters button:hover,.copy:hover{background:#e8f3ff}.filters{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px}.filters button{font-size:12px;padding:5px 10px}.filters button.active{background:#1c5aab;color:white;border-color:#1c5aab}#count{margin-left:auto;color:var(--muted);font-size:12px}
+.overview,.section{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:18px;box-shadow:0 4px 14px #234a7609}.intro{color:var(--muted);font-size:14px}.legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tag{font-size:11px;font-weight:800;border-radius:99px;display:inline-block;padding:2px 8px;white-space:nowrap;color:#53687e;background:#edf2f7}.tag.core{background:#dceffc;color:#1458a2}.tag.deep{background:#e6f5ee;color:#08735e}.tag.old{background:#fff0d8;color:#925300}.tag.basic{background:#edf2f6;color:#617186}.tag.alert{background:#fff0e8;color:#a24617}.note{border-left:4px solid #2576d0;padding:12px 14px;background:#edf6ff;border-radius:0 8px 8px 0;margin:13px 0 0;color:#295276;font-size:14px;white-space:pre-line}.section-num{font:700 12px/1.5 Consolas,monospace;letter-spacing:1.2px;color:var(--blue);margin-bottom:6px}.table-wrap{overflow:auto;margin-top:12px}table{border-collapse:collapse;width:100%;min-width:590px;table-layout:fixed;font-size:13px}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;background:#eaf2fb;color:#23517d;white-space:nowrap}th:nth-child(1){width:23%}th:nth-child(2){width:36%}tr:last-child td{border-bottom:0}tr:hover td{background:#f7fbff}.cmd{font-weight:700;color:#164d91;overflow-wrap:anywhere}.example{display:flex;align-items:start;gap:6px}.example code{white-space:pre-wrap;overflow-wrap:anywhere;color:#294e63;font-size:12.5px;flex:1;background:#f0f5fa;padding:4px 7px;border-radius:5px;min-width:0}.copy{font-size:11px;padding:3px 6px;white-space:nowrap}.status{display:block;margin-top:4px}.formula{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.formula div{background:#eaf3ff;border:1px solid #cde0f4;text-align:center;padding:12px 6px;border-radius:9px;font-size:13px;font-weight:700}.formula div strong{font-size:22px;display:block;color:var(--blue);font-family:Consolas,monospace}.big-table{min-width:480px}.big-table th:nth-child(1){width:35%}.big-table th:nth-child(2){width:65%}.path-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.path{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fcfdff}.path code{display:block;color:var(--blue);font-weight:700;overflow-wrap:anywhere}.path p{font-size:13px;margin:4px 0 0;color:var(--muted)}.learn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stage{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:13px}.stage strong{display:block;color:var(--blue);font-size:15px;margin-bottom:4px}.footer{color:var(--muted);font-size:12px;text-align:center}.empty{display:none;padding:35px;text-align:center;background:white;border:1px solid var(--line);border-radius:12px}mark{background:#fff0a2;color:inherit}.back{display:inline-block;margin:10px 0}.hidden{display:none!important}
+@media(max-width:760px){header{padding:32px 17px}.hero{grid-template-columns:1fr;gap:20px}.layout{grid-template-columns:1fr;padding:10px 12px 35px;gap:10px}.sidebar{position:static;padding:9px;display:flex;overflow-x:auto;max-height:none;white-space:nowrap;gap:4px}.sidebar h3{display:none}.sidebar a{flex-shrink:0}.overview,.section{padding:17px 13px}.path-grid,.learn{grid-template-columns:1fr}.formula{grid-template-columns:repeat(2,1fr)}html{scroll-padding-top:135px}.controls{padding-top:7px}}
+@media print{body{background:white;font-size:12px}header{background:#153b59!important;color:white!important;padding:18px;print-color-adjust:exact}.hero{grid-template-columns:1fr 1fr}.hero h1{font-size:32px}.layout{display:block;padding:0}.sidebar,.controls,.copy,.back{display:none}.section,.overview{box-shadow:none;border:0;padding:12px 0;margin:0}.table-wrap{overflow:visible}table{min-width:0;font-size:11px;table-layout:auto}tr{break-inside:avoid}h2,h3{break-after:avoid}.section-num{font-size:10px}.hidden{display:none!important}.note{break-inside:avoid}.stage,.path{break-inside:avoid}.example code{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div><div class="eyebrow">LINUX MASTER · 2급 / 1급</div><h1>리눅스마스터<br>명령어 학습 가이드</h1><p>기본 명령부터 시스템 및 서버 관리까지, 용도·핵심 옵션·실행 예시를 함께 익히는 분야별 참고서.</p></div><div class="terminal" aria-label="Linux 터미널 예시"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>&nbsp; linux-practice / bash</div><pre><span class="prompt">root@linux-practice:~#</span> pwd
+/root
+<span class="prompt">root@linux-practice:~#</span> ls -al
+<span class="shell-muted">drwx------  2 root root 4096 ... .</span>
+<span class="prompt">root@linux-practice:~#</span> <span class="shell-blue">find</span> /etc -name '*.conf'
+<span class="shell-muted">/etc/host.conf
+/etc/resolv.conf</span>
+<span class="prompt">root@linux-practice:~#</span> <span class="shell-blue">_</span></pre></div></div></header>
+<div class="layout"><nav class="sidebar" id="toc" aria-label="목차"><h3>분야별 목차</h3></nav><main>
+<div class="overview" id="start"><h2>학습 자료 활용법</h2><p class="intro">Bash 및 GNU/Linux 기준입니다. 배포판과 버전에 따라 도구의 설치 여부와 옵션이 다릅니다. 아래 분류는 학습 우선순위이며 모든 명령어가 시험에 출제된다는 의미는 아닙니다.</p><div class="legend"><span class="tag core">★ 핵심</span><span class="tag basic">기본·보충</span><span class="tag deep">심화 · 1급</span><span class="tag old">구형·기출</span></div><div class="formula"><div><strong>01</strong>명령어</div><div><strong>02</strong>용도</div><div><strong>03</strong>주요 옵션</div><div><strong>04</strong>유사 명령 비교</div></div><div class="note">현재 만들어 둔 Ubuntu Docker 컨테이너에서 파일·검색·권한·셸 등의 실습을 시작할 수 있습니다. 기본 Ubuntu 이미지에는 일부 명령이 설치되어 있지 않을 수 있습니다. systemd, 부트로더, 커널 모듈, 실제 디스크·파티션·RAID 관리 등은 일반적인 Docker 컨테이너에서 제약이 있으므로 별도 실습용 VM을 사용하면 좋습니다. 삭제, 포맷, 계정 및 시스템 변경 명령은 실습 대상에 한정하세요.</div></div>
+<div class="controls"><div class="search"><input id="search" type="search" aria-label="명령어나 설명 검색" placeholder="명령어, 옵션, 용도 검색 (예: grep, chmod, 네트워크)"><button id="clear">초기화</button></div><div class="filters" id="filters"><button data-filter="all" class="active">전체</button><button data-filter="core">★ 핵심</button><button data-filter="basic">기본·보충</button><button data-filter="deep">심화</button><button data-filter="old">구형</button><span id="count" aria-live="polite"></span></div></div>
+<div id="content"></div><div id="empty" class="empty">검색과 일치하는 명령어가 없습니다.</div>
+<section class="section extra" id="paths"><div class="section-num">REFERENCE / FILES</div><h2>주요 설정 파일과 명령어 연결</h2><div id="pathGrid" class="path-grid"></div><div class="note">설정 파일 위치와 실제 적용 규칙은 배포판, 셸 및 서비스 구현에 따라 달라집니다.</div></section>
+<section class="section extra" id="compare"><div class="section-num">REFERENCE / COMPARISON</div><h2>헷갈리는 명령어 비교</h2><div class="table-wrap"><table class="big-table"><thead><tr><th>비교</th><th>차이</th></tr></thead><tbody id="compareBody"></tbody></table></div></section>
+<section class="section extra" id="practice"><div class="section-num">PRACTICE</div><h2>실전 명령어 모음</h2><div id="practiceRows"></div></section>
+<section class="section extra" id="learning"><div class="section-num">STUDY PLAN</div><h2>추천 학습 순서</h2><div class="learn" id="learnGrid"></div><div class="note">명령어 → 용도 → 핵심 옵션 → 유사 명령과 차이 순서로 복습합니다. 예: df → 파일 시스템 공간 → -h, -i, -T → du와 구별.</div></section>
+<section class="section extra" id="sources"><h2>참고 자료</h2><ul><li><a href="https://www.ihd.or.kr/introducesubject1.do" target="_blank" rel="noopener">리눅스마스터 공식 시험 안내</a></li><li><a href="https://man7.org/linux/man-pages/man1/find.1.html" target="_blank" rel="noopener">find 매뉴얼</a></li><li><a href="https://man7.org/linux/man-pages/man8/ip.8.html" target="_blank" rel="noopener">ip 매뉴얼</a></li></ul><p class="intro">사용자 제공 정리 내용을 바탕으로 재구성했습니다.</p></section>
+<a class="back" href="#start">↑ 맨 위로</a><footer class="footer">리눅스마스터 2급·1급 명령어 학습 자료</footer></main></div>
+<script id="command-data" type="text/plain">
+@ 도움말과 명령어 탐색
+* man ¦ 매뉴얼 확인. 섹션 번호로 동일한 이름의 다른 문서 선택 ¦ man ls / man 5 passwd
+* --help ¦ 프로그램의 간단한 사용법과 옵션 ¦ ls --help
+  info ¦ GNU 프로그램 설명서 ¦ info coreutils
+* help ¦ Bash 내장 명령 도움말 ¦ help cd
+* which ¦ PATH의 실행 파일 위치 ¦ which python3
+* whereis ¦ 실행 파일·소스·매뉴얼 위치 ¦ whereis passwd
+  whatis ¦ 매뉴얼의 짧은 설명 ¦ whatis chmod
+  apropos ¦ 설명에서 키워드 검색 ¦ apropos password
+* type ¦ 별칭·내장 명령·실행 파일 구별. -a 모든 후보 ¦ type cd / type -a ls
+  command -v ¦ 셸이 명령을 해석한 결과 ¦ command -v bash
+! man 섹션: 1 일반 명령 / 2 시스템 호출 / 3 라이브러리 함수 / 4 장치·특수 파일 / 5 파일 형식·설정 / 6 게임 / 7 개념·규약 / 8 시스템 관리. man 1 passwd는 암호 변경 명령, man 5 passwd는 계정 파일 형식입니다.
+@ 파일·디렉터리 이동과 목록
+* pwd ¦ 현재 작업 디렉터리의 절대 경로 ¦ pwd
+* cd ¦ 이동. ~ 홈, ~student 사용자 홈, .. 상위, - 이전, / 루트 ¦ cd /etc / cd -
+* ls ¦ 파일 목록. -a 숨김 포함·-A .과 .. 제외, -l 상세, -h 크기, -i inode, -d 디렉터리 자체, -R 재귀, -t 시간, -r 역순, -S 크기, -F 종류 ¦ ls -alh / ls -ld /etc
+  tree ¦ 계층 구조. -L 깊이 제한 ¦ tree -L 2
+  dirs ¦ 디렉터리 스택 ¦ dirs -v
+  pushd ¦ 스택에 넣고 이동 ¦ pushd /var/log
+  popd ¦ 스택의 항목을 꺼내 이동 ¦ popd
+  basename ¦ 경로에서 마지막 이름 추출 ¦ basename /etc/passwd
+  dirname ¦ 경로에서 디렉터리 부분 추출 ¦ dirname /etc/passwd
+  realpath ¦ 경로를 절대 경로로 해석 ¦ realpath ./file.txt
+@ 파일 생성·복사·이동·삭제·링크
+* touch ¦ 빈 파일 생성, 접근/수정 시간 변경. 기존 내용 유지 ¦ touch memo.txt
+* mkdir ¦ 디렉터리 생성. -p 중간 경로도 생성 ¦ mkdir -p project/src
+* rmdir ¦ 빈 디렉터리 삭제 ¦ rmdir emptydir
+* cp ¦ 복사. -i 확인, -r 재귀, -p 속성 보존, -a 보관용, -v 표시 ¦ cp -a source/ backup/
+* mv ¦ 이동·이름 변경. -i 확인, -v 표시 ¦ mv old.txt new.txt
+* rm ¦ 삭제. -i 확인, -r 재귀, -f 강제 처리 관련 ¦ rm -i memo.txt
+* ln ¦ 링크 생성. -s 심볼릭 링크 ¦ ln original hardlink / ln -s target shortcut
+  unlink ¦ 파일 이름 하나 제거 ¦ unlink shortcut
+  install ¦ 파일 복사와 권한 설정 ¦ install -m 755 app /usr/local/bin/app
+  mktemp ¦ 임시 파일 또는 디렉터리 생성 ¦ mktemp -d
+  rename ¦ 여러 이름 변경. 구현마다 문법 차이 ¦ rename --help
+! 하드 링크는 동일 inode의 다른 이름이며 파일 시스템 경계를 넘을 수 없습니다. 일반적으로 디렉터리 하드 링크는 불가합니다. 심볼릭 링크는 별도 inode에 대상 경로를 저장하며 디렉터리나 다른 파일 시스템도 참조할 수 있습니다. 대상 경로가 없어지면 끊어진 링크가 됩니다.
+@ 파일 내용·형식·속성
+* cat ¦ 내용 출력·연결. -n 줄 번호 ¦ cat -n memo.txt
+  tac ¦ 줄의 순서를 역으로 출력 ¦ tac file.txt
+* more ¦ 화면 단위 보기 ¦ more file.txt
+* less ¦ 앞뒤 이동, / 검색, n 다음, q 종료 ¦ less file.txt
+* head ¦ 앞부분. -n 줄 수 ¦ head -n 20 file.txt
+* tail ¦ 뒷부분. -n 줄 수, -f 추가 추적, -F 이름 추적·다시 열기 ¦ tail -F app.log
+* file ¦ 내용 등을 이용해 파일 종류 판별 ¦ file file.bin
+* stat ¦ inode·권한·시간 상세 속성 ¦ stat memo.txt
+  nl ¦ 줄 번호. -ba 빈 줄 포함 번호 ¦ nl -ba memo.txt
+  od ¦ 8진수·16진수 등 덤프 ¦ od -c file.bin
+  hexdump ¦ 바이너리 덤프 ¦ hexdump -C file.bin
+  xxd ¦ 16진수 덤프 및 복원 ¦ xxd file.bin / xxd -r dump.txt file.bin
+  strings ¦ 출력 가능한 문자열 추출 ¦ strings file.bin
+  readlink ¦ 심볼릭 링크의 대상 경로 ¦ readlink shortcut
+@ 검색과 정규표현식
+* find ¦ 실제 경로 탐색. -name, -iname, -type f/d/l, -user, -group, -size, -mtime, -mmin, -atime, -ctime, -perm, -empty, -maxdepth, -exec ¦ find /etc -name '*.conf' / find . -type f -size +100M
+* locate ¦ 미리 만든 DB에서 경로 검색 ¦ locate passwd
+  updatedb ¦ locate 검색 DB 갱신 ¦ updatedb
+* grep ¦ 패턴 일치 줄 검색. -i 무시, -v 불일치, -n 번호, -c 줄 수, -l 파일명, -r 재귀, -w 단어, -x 전체 줄, -A/-B/-C 주변, -E 확장 정규식, -F 고정 문자열 ¦ grep -in 'error' app.log / grep -C 3 'error' app.log
+~ egrep / fgrep ¦ grep -E / grep -F에 대응하는 옛 명령 ¦ grep -E 'error|warn' app.log
+! find . -mmin -30: 최근 수정. find . -type f -exec ls -l {} \;: 검색 결과별 실행. 이름 패턴은 따옴표로 감싸 셸 확장을 방지합니다. ctime은 inode 상태 변경 시간이며 생성 시간이 아닙니다. -mtime은 24시간 단위 반올림 규칙을 확인합니다.
+@ 텍스트 처리·비교·파이프
+* sort ¦ 정렬. -n 숫자, -r 역순, -k 키, -t 구분자, -u 중복 제거 ¦ sort -n scores.txt
+* uniq ¦ 인접 중복 처리. -c 개수, -d 중복 줄 ¦ sort names.txt | uniq -c
+* wc ¦ -l 줄바꿈 수, -w 단어, -c 바이트, -m 문자 ¦ wc -l file.txt
+* cut ¦ 구분자 기반 필드 또는 위치 추출 ¦ cut -d: -f1 /etc/passwd
+  paste ¦ 파일의 줄을 가로로 결합 ¦ paste names.txt scores.txt
+  join ¦ 정렬된 입력의 공통 필드로 결합 ¦ join file1.txt file2.txt
+* tr ¦ 문자 변환·삭제. -d 삭제 ¦ tr 'a-z' 'A-Z' < file.txt
+* sed ¦ 스트림 편집. s 치환, g 줄의 모든 일치 ¦ sed 's/old/new/g' file.txt
+* awk ¦ 필드 중심 처리. -F 구분자 ¦ awk -F: '{print $1}' /etc/passwd
+  split ¦ 크기·줄 수로 분할 ¦ split -l 1000 big.txt part_
+  csplit ¦ 패턴 기준 분할 ¦ csplit file.txt '/BEGIN/' '{*}'
+* diff ¦ 파일 차이. -u 통합 형식 ¦ diff -u old.txt new.txt
+  cmp ¦ 바이트 단위 비교 ¦ cmp file1 file2
+  comm ¦ 정렬된 파일의 공통·고유 줄 ¦ comm file1.txt file2.txt
+  expand / unexpand ¦ 탭을 공백으로 / 공백을 탭으로 ¦ expand -t 4 file.txt
+  fmt / fold ¦ 문단 재배치 / 지정 너비로 줄 접기 ¦ fold -w 80 file.txt
+  column ¦ 표 형식의 열 정렬 ¦ column -t table.txt
+  iconv ¦ 문자 인코딩 변환 ¦ iconv -f EUC-KR -t UTF-8 old.txt
+  tee ¦ 화면과 파일 동시 출력. -a 추가 ¦ ls | tee list.txt
+  xargs ¦ 표준 입력을 명령 인수로. -0 NUL 구분 입력 ¦ find . -type f -print0 | xargs -0 file
+! uniq는 인접 중복만 처리하므로 전체 중복 처리에는 sort와 함께 사용합니다. cut은 복잡한 CSV의 따옴표 규칙을 처리하지 않습니다.
+@ 권한·소유자·특수 권한
+* chmod ¦ 파일의 접근 권한. 숫자 모드·기호 모드 ¦ chmod 640 report.txt / chmod u+x script.sh
+* chown ¦ 소유자·그룹 변경 ¦ chown student:developers report.txt
+* chgrp ¦ 소유 그룹 변경 ¦ chgrp developers report.txt
+* umask ¦ 생성 권한 마스크 ¦ umask 022 / umask 027
++ getfacl ¦ ACL 확인 ¦ getfacl report.txt
++ setfacl ¦ ACL 설정 ¦ setfacl -m u:student:r-- report.txt
+* lsattr ¦ 확장 파일 속성 확인 ¦ lsattr report.txt
+* chattr ¦ 확장 파일 속성 변경. +i 불변 속성 ¦ chattr +i report.txt
+! r=4, w=2, x=1. 755=rwxr-xr-x, 644=rw-r--r--, 640=rw-r-----. chmod g-w: 그룹 쓰기 제거, chmod o=: 기타 권한 제거. SetUID 4000: 실행 파일 소유자 유효 UID / SetGID 2000: 유효 그룹 또는 디렉터리 그룹 상속 / Sticky bit 1000: 공유 디렉터리 삭제·이름 변경 제한. 예: chmod 4755 program, chmod 2775 shared, chmod 1777 shared_tmp. s·t는 실행 비트 포함, S·T는 해당 실행 비트 없음.
+! 디렉터리 r=목록, w=항목 생성·삭제, x=탐색. 삭제 권한은 부모 디렉터리와 Sticky bit 등의 영향을 받습니다. umask는 요청 권한의 비트를 제거합니다. 보통 파일 666·디렉터리 777에서 022→644·755, 027→640·750.
+@ 사용자·그룹·인증 관리
+* useradd ¦ 사용자 생성. -u UID, -g 기본 그룹, -G 보조 그룹, -d 홈, -m 홈 생성, -s 셸, -c 설명, -e 만료일 ¦ useradd -m -s /bin/bash student
+* usermod ¦ 사용자 변경. -G 보조 그룹 교체, -aG 추가 ¦ usermod -aG developers student
+* userdel ¦ 사용자 삭제. -r 홈·메일 스풀 포함 ¦ userdel -r student
+* passwd ¦ 암호 변경. -l 잠금, -u 해제, -S 상태 ¦ passwd student / passwd -S student
+* groupadd ¦ 그룹 생성 ¦ groupadd developers
+* groupmod ¦ 그룹 이름·GID 변경 ¦ groupmod -n dev developers
+* groupdel ¦ 그룹 삭제 ¦ groupdel developers
+* gpasswd ¦ 그룹 구성원·암호 관리. -a 추가 ¦ gpasswd -a student developers
+* id ¦ UID·GID·그룹 확인 ¦ id student
+* groups ¦ 소속 그룹 ¦ groups student
+* whoami ¦ 현재 유효 사용자 이름 ¦ whoami
+* su ¦ 사용자 전환. - 로그인 셸 환경 ¦ su - student
+* sudo ¦ 허용된 권한으로 명령 실행 ¦ sudo -l
+  newgrp ¦ 현재 셸의 그룹 변경 ¦ newgrp developers
+* chage ¦ 암호 만료·변경 주기 ¦ chage -l student
+  chsh / chfn ¦ 로그인 셸 / 사용자 부가 정보 변경 ¦ chsh -s /bin/bash student
+  getent ¦ 계정·이름 서비스 DB 조회 ¦ getent passwd student
++ vipw / vigr ¦ 잠금을 적용한 사용자·그룹 DB 편집 ¦ vipw
++ pwck / grpck ¦ DB 검사. -r 읽기 전용 ¦ pwck -r / grpck -r
++ pwconv / pwunconv ¦ shadow 암호 체계 변환·역변환 ¦ pwconv
++ grpconv / grpunconv ¦ 그룹 shadow 체계 변환·역변환 ¦ grpconv
+  visudo ¦ sudoers 편집·잠금·문법 검사 ¦ visudo -c
+! passwd -l로 암호를 잠가도 SSH 키 등 다른 인증 방식이 전부 차단된다고 보장할 수 없습니다.
+@ 로그인·세션
+* who ¦ 현재 로그인 세션 ¦ who
+* w ¦ 로그인 사용자·작업·부하 ¦ w
+  users ¦ 로그인 사용자 이름 ¦ users
+* last ¦ 로그인·로그아웃 이력 ¦ last
+  lastb ¦ 실패 로그인 이력 ¦ lastb
+  lastlog ¦ 사용자별 마지막 로그인 ¦ lastlog
+  logname ¦ 로그인 사용자 이름 ¦ logname
+  login / logout ¦ 로그인 세션 시작 / 로그인 셸 종료 ¦ logout
+  write ¦ 특정 로그인 사용자에게 메시지 ¦ write student pts/1
+  wall ¦ 로그인 사용자 전체 메시지 ¦ wall 'maintenance'
+  mesg ¦ 터미널 메시지 허용·거부 ¦ mesg n
+! 기록 파일과 배포판 구성에 따라 지원 및 출력이 달라집니다.
+@ 프로세스·작업 제어
+* ps ¦ 프로세스 목록 ¦ ps -ef / ps aux
+* top ¦ 실시간 CPU·메모리·프로세스 ¦ top
+  htop ¦ 대화형 프로세스 조회 ¦ htop
+* pstree ¦ 부모·자식 프로세스 트리. -p PID ¦ pstree -p
+  pgrep ¦ 이름·조건에 맞는 PID ¦ pgrep -a sshd
+* kill ¦ 시그널 전송. 기본 TERM, -l 목록 ¦ kill -TERM 1234
+  pkill ¦ 이름·조건으로 시그널 ¦ pkill -TERM example
+* killall ¦ 일치하는 이름의 프로세스에 시그널 ¦ killall -TERM example
+* nice ¦ nice 값 지정해 실행 ¦ nice -n 10 command
+* renice ¦ 실행 중 nice 값 변경 ¦ renice 5 -p 1234
+* jobs ¦ 현재 셸의 작업 목록. -l PID 포함 ¦ jobs -l
+* bg ¦ 중지된 작업을 백그라운드 재개 ¦ bg %1
+* fg ¦ 작업을 포그라운드로 ¦ fg %1
+* nohup ¦ SIGHUP 무시 실행 ¦ nohup command &
+  disown ¦ 셸의 작업 목록에서 제거 등 ¦ disown %1
+  wait ¦ 자식 프로세스 종료 대기 ¦ wait
+  timeout ¦ 명령 실행 시간 제한 ¦ timeout 10s command
+  watch ¦ 명령 반복 실행·표시 ¦ watch -n 2 free -h
+  sleep ¦ 지정 시간 대기 ¦ sleep 5
+  pidof ¦ 프로그램의 PID ¦ pidof bash
++ lsof ¦ 열린 파일·소켓 조회 ¦ lsof -i :80
++ fuser ¦ 파일·포트 사용 프로세스 ¦ fuser -v /mnt/data
+! 일반적인 Linux 시그널 번호: 1 HUP 연결 종료/일부 설정 재읽기, 2 INT(Ctrl+C), 9 KILL 강제 종료, 15 TERM 종료 요청, 18 CONT 재개, 19 STOP 강제 중지, 20 TSTP(Ctrl+Z). KILL과 STOP은 포착·무시 불가. kill -l로 확인. nice 범위는 일반적으로 -20~19이며 값이 작을수록 높은 우선순위. 일반 사용자는 보통 자신의 프로세스 우선순위를 낮추는 방향으로 변경합니다.
+@ 셸·변수·내장 명령
+* echo ¦ 문자열·변수 출력 ¦ echo "$HOME"
+  printf ¦ 형식 출력 ¦ printf '%s\n' hello
+* env ¦ 환경 조회·환경 지정 실행 ¦ env
+  printenv ¦ 환경 변수 출력 ¦ printenv PATH
+* export ¦ 자식 프로세스로 전달할 변수 지정 ¦ export LANG=C.UTF-8
+* set ¦ 셸 변수·함수 조회, 옵션 설정 ¦ set
+* unset ¦ 변수·함수 제거 ¦ unset name
+* alias ¦ 별칭 설정 ¦ alias ll='ls -alF'
+  unalias ¦ 별칭 제거 ¦ unalias ll
+* history ¦ 명령 이력 ¦ history
+* source / . ¦ 현재 셸에서 파일 실행 ¦ source ~/.bashrc
+* read ¦ 입력을 변수에 저장 ¦ read -r name
+* test / [ ¦ 조건 검사 ¦ test -f memo.txt
+  exec ¦ 현재 프로세스를 명령으로 대체 등 ¦ exec bash
+  exit ¦ 셸 종료·상태 지정 ¦ exit 0
+  return ¦ 함수·source 파일에서 복귀 ¦ return 0
+  ulimit ¦ 셸·자식 자원 제한 ¦ ulimit -n
+  shopt ¦ Bash 옵션 ¦ shopt -s nullglob
+! HOME 홈, PATH 명령 검색 경로, USER 사용자 관련 이름, SHELL 보통 로그인 셸 경로, PWD 현재 경로, OLDPWD 이전, PS1 프롬프트, $? 직전 종료 상태, $$ 셸 PID, $! 최근 백그라운드 PID, $0 이름, $1·$2 인수, $# 인수 개수, "$@" 각 인수를 별도 단어로 유지, "$*" 한 문자열로 결합. SHELL 값만으로 현재 실행 셸을 확정할 수 없습니다.
+@ 리다이렉션·연산자
+* > / >> ¦ 표준 출력 덮어쓰기 / 추가 ¦ ls > list.txt / date >> history.txt
+* < ¦ 파일을 표준 입력으로 ¦ sort < names.txt
+* 2> / 2>> ¦ 표준 오류 저장 / 추가 ¦ command 2> errors.log
+* 2>&1 ¦ 표준 오류를 현재 표준 출력 대상으로 연결 ¦ command > result.log 2>&1
+  &> ¦ Bash에서 표준 출력·오류 함께 저장 ¦ command &> result.log
+* | ¦ 앞 명령 표준 출력 → 뒤 표준 입력 ¦ ls | wc -l
+* ; ¦ 앞 결과와 관계없이 다음 명령 실행 ¦ pwd; ls
+* && / || ¦ 앞 성공 시 / 앞 실패 시 실행 ¦ mkdir work && cd work
+* & ¦ 백그라운드 실행 ¦ sleep 30 &
+* $(...) ¦ 명령 치환 ¦ today=$(date +%F)
+  <<EOF / <<< ¦ 여러 줄 here-document / Bash here-string ¦ wc -w <<< 'hello world'
+! 파일 디스크립터 0 입력, 1 출력, 2 오류. command > result.log 2>&1은 출력·오류 모두 파일로, command 2>&1 > result.log는 오류가 기존 표준 출력 대상으로 향합니다. 0은 일반적인 성공 종료 상태입니다.
+@ 아카이브·압축·백업
+* tar ¦ 묶기·풀기. -c 생성, -x 해제, -t 목록, -v 표시, -f 파일, -z gzip, -j bzip2, -J xz, -C 작업 경로, -p 권한 보존 관련 ¦ tar -czvf backup.tar.gz data/ / tar -xzvf backup.tar.gz
+* gzip / gunzip ¦ gzip 압축·해제 ¦ gzip file.txt / gunzip file.txt.gz
+* bzip2 / bunzip2 ¦ bzip2 압축·해제 ¦ bzip2 file.txt
+* xz / unxz ¦ xz 압축·해제 ¦ xz file.txt
+* zip / unzip ¦ ZIP 압축·해제 ¦ zip -r backup.zip data/ / unzip backup.zip
+  zcat / bzcat / xzcat ¦ 압축 해제 결과를 표준 출력으로 ¦ zcat file.gz
+  zgrep ¦ gzip 압축 내용 검색 ¦ zgrep error log.gz
+~ compress / uncompress ¦ .Z 압축·해제 ¦ uncompress file.Z
++ cpio ¦ 파일 목록 기반 아카이브 ¦ find data -print | cpio -ov > backup.cpio
++ dd ¦ 블록 단위 복사·변환 ¦ dd if=input.img of=copy.img bs=1M
+* rsync ¦ 로컬·원격 동기화, 증분 전송 ¦ rsync -av source/ backup/
++ dump / restore ¦ 지원 파일 시스템 백업·복원 ¦ restore -t -f backup.dump
+! tar -cvf backup.tar data/, tar -tvf backup.tar, tar -cjvf backup.tar.bz2 data/, tar -xjvf backup.tar.bz2, tar -cJvf backup.tar.xz data/, tar -xJvf backup.tar.xz. tar는 기본적으로 묶기이며 압축은 옵션으로 결합. gzip·bzip2·xz는 기본 동작에서 원본을 대체하므로 원본 보존 옵션 확인. rsync source/는 디렉터리 내용, source는 디렉터리 자체 포함 여부 차이.
+@ 디스크·파일 시스템·마운트
+* df ¦ 파일 시스템 공간. -h 크기, -T 형식, -i inode ¦ df -hT / df -i
+* du ¦ 파일·디렉터리 공간. -s 합계, -h 읽기 좋은 크기 ¦ du -sh /var/log
+* lsblk ¦ 블록 장치 계층. -f 파일 시스템 ¦ lsblk -f
+* blkid ¦ UUID·파일 시스템 형식 ¦ blkid
+* fdisk ¦ 파티션 조회·편집 ¦ fdisk -l
++ gdisk ¦ GPT 파티션 관리 ¦ gdisk -l /dev/sdb
++ parted ¦ 파티션 관리 ¦ parted -l
++ partprobe ¦ 커널에 파티션 변경 알림 ¦ partprobe
+* mkfs ¦ 파일 시스템 생성. 데이터 변경 ¦ mkfs -t ext4 /dev/sdb1
+  mke2fs ¦ ext 파일 시스템 생성 ¦ mke2fs -t ext4 /dev/sdb1
+* fsck ¦ 종류별 검사·복구 도구 호출 ¦ fsck /dev/sdb1
+  e2fsck ¦ ext 파일 시스템 검사 ¦ e2fsck -n /dev/sdb1
++ xfs_repair ¦ XFS 검사·복구. -n 변경 없이 검사 ¦ xfs_repair -n /dev/sdb1
+* mount ¦ 파일 시스템 연결. -a fstab, -o ro 읽기 전용 ¦ mount /dev/sdb1 /mnt/data
+* umount ¦ 연결 해제 ¦ umount /mnt/data
+  findmnt ¦ 마운트 정보 조회 ¦ findmnt
++ tune2fs ¦ ext 매개변수 관리 ¦ tune2fs -l /dev/sdb1
++ dumpe2fs ¦ ext 상세 정보 ¦ dumpe2fs /dev/sdb1
++ resize2fs ¦ ext 크기 조정 ¦ resize2fs /dev/sdb1
++ xfs_growfs ¦ 마운트된 XFS 확장 ¦ xfs_growfs /mnt/data
+  mkswap ¦ 스왑 초기화 ¦ mkswap /dev/sdb1
+* swapon ¦ 스왑 활성화·조회 ¦ swapon --show
+* swapoff ¦ 스왑 해제 ¦ swapoff /dev/sdb1
+  sync ¦ 캐시된 쓰기를 저장 장치에 반영 ¦ sync
++ badblocks ¦ 불량 블록 검사 ¦ badblocks -sv /dev/sdb
+! mkfs와 mkswap은 기존 데이터를 훼손할 수 있습니다. 검사·복구는 파일 시스템 종류와 마운트 상태에 맞춰 수행합니다. umount 철자에 주의하세요.
+@ LVM·RAID·Quota
++ pvcreate / pvdisplay / pvs / pvremove ¦ PV 생성·상세·요약·레이블 제거 ¦ pvs
++ vgcreate / vgdisplay / vgs ¦ VG 생성·상세·요약 ¦ vgs
++ vgextend / vgreduce / vgremove ¦ PV 추가·제거 / VG 삭제 ¦ vgdisplay
++ lvcreate / lvdisplay / lvs ¦ LV 생성·상세·요약 ¦ lvs
++ lvextend / lvreduce / lvremove ¦ LV 확장·축소·삭제 ¦ lvdisplay
++ mdadm ¦ 소프트웨어 RAID 관리 ¦ mdadm --detail /dev/md0
++ quota ¦ 사용자·그룹 할당량 조회 ¦ quota -u student
++ quotacheck ¦ 할당량 정보 검사·작성 ¦ quotacheck -avug
++ quotaon / quotaoff ¦ 할당량 적용 켜기·끄기 ¦ quotaon -p -a
++ edquota ¦ 할당량 편집 ¦ edquota -u student
++ setquota ¦ 명령행 제한 지정 ¦ setquota --help
++ repquota ¦ 할당량 보고서 ¦ repquota -a
++ xfs_quota ¦ XFS 할당량 관리 ¦ xfs_quota -x -c report /mnt/data
+! LVM 구조: 물리 장치 → PV → VG → LV → 파일 시스템. 논리 볼륨과 파일 시스템 크기는 별개입니다. 축소는 파일 시스템의 지원 여부와 작업 순서가 중요합니다. Quota는 블록 사용량과 inode 수, 소프트 제한과 하드 제한, 유예 기간을 구별합니다.
+@ 시스템·하드웨어·성능
+* uname ¦ 커널·시스템 정보 ¦ uname -a / uname -r
+* hostname ¦ 호스트 이름 ¦ hostname
+  hostnamectl ¦ systemd 호스트 정보 관리 ¦ hostnamectl status
+* uptime ¦ 가동 시간·로그인 수·부하 평균 ¦ uptime
+* free ¦ 메모리·스왑 ¦ free -h
+  vmstat ¦ 프로세스·메모리·I/O·CPU ¦ vmstat 1
+  iostat ¦ CPU·디스크 I/O ¦ iostat -xz 1
+  mpstat ¦ CPU별 통계 ¦ mpstat -P ALL 1
++ sar ¦ 성능 통계 수집·조회 ¦ sar -u 1 5
++ pidstat ¦ 프로세스별 사용량 ¦ pidstat 1
+  lscpu ¦ CPU 구조 ¦ lscpu
+* lspci ¦ PCI 장치. -k 드라이버 ¦ lspci -k
+* lsusb ¦ USB 장치 ¦ lsusb
+  lshw ¦ 하드웨어 상세 ¦ lshw -short
++ dmidecode ¦ 펌웨어 하드웨어 정보 ¦ dmidecode
+* dmesg ¦ 커널 메시지 ¦ dmesg
+  arch / nproc ¦ 아키텍처 / 사용 가능한 처리 장치 수 ¦ arch / nproc
+! load average는 CPU 사용률과 다릅니다. 실행 가능·일부 대기 상태 작업 수를 반영하므로 CPU 수와 함께 해석합니다.
+@ 커널 모듈·매개변수
+* lsmod ¦ 로드된 모듈 ¦ lsmod
+* modinfo ¦ 모듈 정보 ¦ modinfo e1000e
+* insmod ¦ 모듈 파일 로드 ¦ insmod example.ko
+* rmmod ¦ 모듈 제거 ¦ rmmod example
+* modprobe ¦ 의존성 고려 로드·제거. -r 제거 ¦ modprobe example
+  depmod ¦ 모듈 의존성 데이터 생성 ¦ depmod
+* sysctl ¦ 커널 매개변수. -a 전체, -w 변경 ¦ sysctl -a
+! insmod는 파일 로드, modprobe는 이름·의존성·설정을 함께 처리합니다. sysctl -w 키=값은 실행 중 변경하며 지속 설정은 /etc/sysctl.conf·/etc/sysctl.d/*.conf 등을 확인합니다.
+@ 부팅·종료·서비스 관리
+* systemctl ¦ systemd 유닛·서비스·타깃 관리. start/stop/restart/reload/status, enable/disable, is-active/is-enabled, mask/unmask, daemon-reload, get-default/set-default, list-units/list-unit-files ¦ systemctl status sshd / systemctl enable --now sshd
+* journalctl ¦ systemd 저널 조회 ¦ journalctl -u sshd
+* shutdown ¦ 종료·재부팅 예약. -h 종료, -c 취소 ¦ shutdown -h +10
+* reboot ¦ 재부팅 ¦ reboot
+* poweroff ¦ 전원 종료 ¦ poweroff
+  halt ¦ 시스템 정지. 환경별 동작 차이 ¦ halt
+  loginctl ¦ 로그인 세션 관리 ¦ loginctl list-sessions
+  systemd-analyze ¦ 부팅 분석 ¦ systemd-analyze blame
+~ service ¦ 전통적 서비스 인터페이스 ¦ service ssh status
+~ chkconfig / update-rc.d ¦ SysV 자동 실행 관리(RPM 계열 / Debian 계열) ¦ chkconfig --list
+~ init / telinit ¦ 전통적 런레벨 전환 ¦ telinit 3
+~ runlevel ¦ 이전·현재 런레벨 ¦ runlevel
++ grub2-mkconfig ¦ GRUB 설정 생성 ¦ grub2-mkconfig --help
++ grub-install ¦ 부트로더 설치 ¦ grub-install --help
+! start는 지금 시작, enable은 자동 시작 설정, enable --now는 둘을 함께 수행. reload는 서비스 설정 재읽기, daemon-reload는 systemd 유닛 정의 재읽기. 전통적 런레벨: 0 종료, 1 단일 사용자/복구, 2 배포판별 차이, 3 텍스트 다중 사용자, 4 보통 사용자 정의, 5 그래픽 다중 사용자, 6 재부팅.
+@ 작업 예약·날짜·시간
+* crontab ¦ 반복 실행. -e 편집, -l 조회, -r 삭제, -u 사용자 ¦ crontab -l
+* at ¦ 일회 실행 예약 ¦ at 23:00
+  atq / atrm ¦ 예약 목록 / 예약 삭제 ¦ atq / atrm 3
+  batch ¦ 부하 조건에 따라 실행 예약 ¦ batch
+* date ¦ 날짜·시간. 형식 지정 ¦ date '+%F %T'
+  cal ¦ 달력 ¦ cal
+  timedatectl ¦ 시간·시간대·동기화 상태 ¦ timedatectl
+  hwclock ¦ 하드웨어 시계 ¦ hwclock --show
+  chronyc ¦ chronyd 조회 ¦ chronyc sources -v
+~ ntpq ¦ ntpd 조회 ¦ ntpq -p
+! 사용자 crontab 형식: 분 시 일 월 요일 명령어. 30 2 * * * /home/student/backup.sh → 매일 02:30. */10 * * * * /home/student/check.sh → 10분 간격. /etc/crontab·/etc/cron.d 형식은 보통 사용자 필드 추가. 일자·요일을 함께 제한할 때 구현의 결합 규칙 확인.
+@ 패키지 관리: RPM / Debian
+* rpm ¦ 개별 RPM 관리. -ivh 설치, -Uvh 업그레이드/설치, -Fvh 설치된 것만 갱신, -e 삭제, -qa 전체, -qi 상세, -ql 파일, -qf 소속, -qp 패키지 파일, -qpi 파일 상세, -V 검증, -qR 의존성 ¦ rpm -qa / rpm -qf /usr/bin/bash
+* yum / dnf ¦ 저장소·의존성 관리 ¦ dnf install httpd / yum install httpd
+* dpkg ¦ 개별 DEB 관리. -i 설치, -r 제거, -P purge, -l 목록, -L 파일, -s 상태, -S 소속 ¦ dpkg -l / dpkg -S /bin/bash
+* apt / apt-get ¦ 저장소 기반 패키지 관리. update 목록, upgrade 설치 패키지 갱신 ¦ apt update / apt upgrade
+  apt-cache ¦ 검색·정보 ¦ apt-cache search nginx
+! rpm·dpkg는 개별 패키지 중심, dnf·yum·apt는 저장소와 의존성을 함께 처리합니다.
+@ 소스 빌드와 라이브러리
+  gcc / g++ ¦ C / C++ 컴파일러 ¦ gcc hello.c -o hello
+* make ¦ Makefile 규칙 실행 ¦ make
+  cmake ¦ 빌드 시스템 생성 ¦ cmake -S . -B build
++ ld ¦ 링크 ¦ ld --help
+  ldd ¦ 동적 라이브러리 의존성 ¦ ldd /bin/ls
++ ldconfig ¦ 공유 라이브러리 캐시·링크 ¦ ldconfig -p
++ ar ¦ 정적 라이브러리 등 아카이브 ¦ ar t libexample.a
++ nm ¦ 심벌 조회 ¦ nm app
++ strip ¦ 심벌·디버깅 정보 제거 ¦ strip app
+  patch ¦ 차이 파일 적용 ¦ patch -p1 < change.patch
+! 전통적 빌드: ./configure --prefix=/usr/local/example → make → sudo make install. configure 스크립트는 모든 프로젝트에 존재하지 않습니다.
+@ 네트워크 인터페이스·라우팅
+* ip ¦ 주소·링크·경로·이웃 정보. addr, link, route, neigh, -br 간략, -s 통계 ¦ ip -br addr / ip route show
+~ ifconfig ¦ 인터페이스 확인·설정 ¦ ifconfig -a
+~ route ¦ 경로 확인·설정 ¦ route -n
+~ arp ¦ IPv4 이웃 캐시 ¦ arp -n
+  nmcli ¦ NetworkManager CLI ¦ nmcli device status
+  nmtui ¦ NetworkManager 텍스트 UI ¦ nmtui
+  ethtool ¦ NIC 링크·속도·드라이버 ¦ ethtool enp1s0
+  networkctl ¦ systemd-networkd 상태 ¦ networkctl
+! ip addr show, ip link show, ip link set enp1s0 up, ip route get 8.8.8.8, ip neigh show, ip -s link. 구형 ifconfig→ip addr/link, route→ip route, arp→ip neigh.
+@ 연결·DNS·패킷 진단
+* ping ¦ ICMP Echo 응답·왕복 시간. -c 횟수 ¦ ping -c 4 example.com
+* traceroute ¦ 네트워크 경로 추적 ¦ traceroute example.com
+  tracepath ¦ 경로·MTU ¦ tracepath example.com
+  mtr ¦ 경로별 반복 확인 ¦ mtr example.com
+* ss ¦ 소켓·연결 상태. -t TCP, -u UDP, -l 수신 대기, -n 숫자, -p 프로세스, -a 전체 ¦ ss -tulnp
+~ netstat ¦ 연결·포트·경로·통계 ¦ netstat -tulnp
+* nslookup ¦ DNS 질의 ¦ nslookup example.com
+* dig ¦ 상세 DNS. A/AAAA/MX/NS, @서버, -x 역조회 ¦ dig example.com MX / dig @8.8.8.8 example.com
+* host ¦ 간단한 DNS 조회 ¦ host example.com
+  whois ¦ 도메인·IP 등록 정보 ¦ whois example.com
+  nc ¦ TCP·UDP 테스트·전송. -v 상세, -z 스캔 ¦ nc -vz server.example 443
+  telnet ¦ Telnet 접속·평문 포트 테스트 ¦ telnet server.example 80
++ tcpdump ¦ 패킷 캡처 ¦ tcpdump -i enp1s0 port 53
++ nmap ¦ 허가된 대상 포트·서비스 조사 ¦ nmap localhost
+! socket 기능은 netstat에서 ss로 대체할 수 있습니다. ping 실패는 ICMP 차단 등도 원인일 수 있습니다. 프로세스 정보는 권한에 따라 제한됩니다. dig -x 192.0.2.10은 역방향 질의.
+@ 원격 접속·파일 전송
+* ssh ¦ 암호화 원격 접속·명령. -p 포트 ¦ ssh -p 2222 student@server
+* scp ¦ SSH 기반 파일 복사. -P 포트, -r 재귀 ¦ scp -P 2222 memo.txt student@server:/tmp/
+* sftp ¦ SSH 기반 대화형 전송 ¦ sftp student@server
+  ssh-keygen ¦ SSH 키 생성·관리 ¦ ssh-keygen -t ed25519
+  ssh-copy-id ¦ 공개 키 등록 ¦ ssh-copy-id student@server
+  ssh-agent ¦ 인증 키 관리 에이전트 ¦ ssh-agent
+  ssh-add ¦ 에이전트에 키 추가 ¦ ssh-add ~/.ssh/id_ed25519
+* rsync ¦ 로컬·원격 동기화 ¦ rsync -av data/ student@server:/backup/
+* wget ¦ 파일 다운로드. -c 이어받기 ¦ wget -c https://example.com/file
+* curl ¦ URL 요청·전송. -I HEAD, -L 리다이렉트, -o 이름 저장, -O 원격 이름 저장 ¦ curl -I https://example.com
+~ ftp ¦ FTP 전송 ¦ ftp server
+  lftp ¦ 여러 프로토콜 전송 클라이언트 ¦ lftp server
+! ssh 포트 옵션은 소문자 -p, scp는 대문자 -P. scp -r data student@server:/tmp/는 디렉터리 복사.
+@ 로그·감사·디버깅
+* journalctl ¦ systemd 저널. -b 현재 부팅, -b -1 이전(기록 보존 시), -u 유닛, -f 추적, -k 커널, -n 최근 개수, -p 심각도, --since 시간 ¦ journalctl -u sshd -n 50 / journalctl --since today
+* logger ¦ 시스템 로그 기록 ¦ logger "backup completed"
+  logrotate ¦ 로그 순환·압축·보관. -d 디버그 모드 ¦ logrotate -d /etc/logrotate.conf
+* dmesg ¦ 커널 메시지 출력 ¦ dmesg
++ ausearch / aureport ¦ 감사 이벤트 검색 / 보고서 ¦ ausearch -m USER_LOGIN
++ auditctl ¦ 감사 규칙·상태 ¦ auditctl -s
++ strace ¦ 시스템 호출 추적 ¦ strace ls
++ ltrace ¦ 라이브러리 호출 추적 ¦ ltrace ls
++ coredumpctl ¦ 코어 덤프 조회 ¦ coredumpctl list
+@ 보안·방화벽·SELinux
++ firewall-cmd ¦ firewalld 관리 ¦ firewall-cmd --list-all
++ iptables / ip6tables ¦ IPv4 / IPv6 필터링 ¦ iptables -L -n -v
++ iptables-save / iptables-restore ¦ 규칙 출력 / 저장 규칙 적용 ¦ iptables-save
++ nft ¦ nftables 관리 ¦ nft list ruleset
++ ufw ¦ 간소화 방화벽 ¦ ufw status
++ getenforce / sestatus ¦ SELinux 모드 / 상세 조회 ¦ getenforce / sestatus
++ setenforce ¦ Enforcing·Permissive 전환 ¦ setenforce 0
++ chcon ¦ 보안 컨텍스트 변경 ¦ chcon --help
++ restorecon ¦ 정책 기본 컨텍스트 복원 ¦ restorecon -Rv /var/www/html
++ semanage ¦ SELinux 로컬 정책 설정 ¦ semanage fcontext -l
++ getsebool / setsebool ¦ boolean 조회 / 설정 ¦ getsebool -a
++ openssl ¦ 인증서·키·TLS 관리 ¦ openssl x509 -in cert.pem -noout -text
+  ssh-keygen ¦ SSH 키 및 지문 확인 ¦ ssh-keygen -lf key.pub
+! SELinux 모드: Enforcing, Permissive, Disabled. setenforce 0은 Permissive입니다. 영구 경로 규칙은 semanage fcontext 후 restorecon. setsebool -P httpd_can_network_connect on은 지속 설정. firewalld 실행 중 규칙과 --permanent 설정 구별.
+@ 서버 서비스 관리
++ apachectl / apache2ctl / httpd ¦ Apache 설정 검사·제어 ¦ apachectl configtest / httpd -t
++ nginx ¦ Nginx 설정 검사 ¦ nginx -t
++ named-checkconf ¦ BIND 설정 검사 ¦ named-checkconf /etc/named.conf
++ named-checkzone ¦ DNS 존 검사 ¦ named-checkzone example.com /var/named/example.com.zone
++ rndc ¦ 실행 중 named 제어 ¦ rndc status
++ mail / mailx ¦ 메일 작성·조회 ¦ mail
++ mailq / postqueue ¦ 메일 큐 조회 ¦ mailq / postqueue -p
++ postfix ¦ Postfix 환경·설정 검사 ¦ postfix check
++ postconf ¦ 설정 조회. -n 기본값과 다른 설정 ¦ postconf -n
++ postmap / newaliases ¦ 조회 테이블 DB 생성·질의 / 별칭 DB 재생성 ¦ postmap --help
++ exportfs ¦ NFS 공유 관리 ¦ exportfs -v
++ showmount ¦ NFS 공유 조회 ¦ showmount -e nfs-server
++ rpcinfo ¦ RPC 조회 ¦ rpcinfo -p
++ testparm ¦ Samba 설정 검사 ¦ testparm
++ smbclient ¦ Samba 공유 접근·조회 ¦ smbclient -L server -U student
++ smbpasswd ¦ Samba 암호 관리 ¦ smbpasswd student
++ smbstatus ¦ Samba 접속·잠금 상태 ¦ smbstatus
++ ldapsearch / ldapadd / ldapmodify ¦ LDAP 검색·추가·변경 ¦ ldapsearch -x
++ dhcpd ¦ ISC DHCP 설정 검사 ¦ dhcpd -t
+! 서비스 명령·설정 파일·서비스 유닛 이름을 함께 학습합니다. 경로와 프로그램 이름은 배포판과 구현에 따라 달라집니다.
+@ 인쇄·오디오·X Window
+* lp / lpr ¦ 인쇄 제출 ¦ lp document.pdf
+* lpstat ¦ 프린터·작업 상태 ¦ lpstat -t
+* lpq ¦ 인쇄 대기열 ¦ lpq
+* cancel / lprm ¦ 인쇄 작업 취소·제거 ¦ cancel 12 / lprm 12
+  lpadmin ¦ 프린터 설정 ¦ lpadmin --help
+  lpoptions ¦ 기본 프린터·옵션 ¦ lpoptions
+  cupsaccept / cupsreject ¦ 작업 접수 허용·거부 ¦ cupsaccept printer
+  cupsenable / cupsdisable ¦ 프린터 처리 활성·비활성 ¦ cupsenable printer
+* eject ¦ 이동식 매체 꺼내기 ¦ eject /dev/sr0
+  alsamixer ¦ ALSA 오디오 설정 ¦ alsamixer
+  aplay / arecord ¦ 재생·녹음 및 장치 목록 ¦ aplay -l / arecord -l
+* startx ¦ X 세션 시작 ¦ startx
+  xinit ¦ X 서버·초기 클라이언트 시작 ¦ xinit
+  xrandr ¦ 디스플레이 출력 ¦ xrandr
+  xset ¦ X 환경 설정·조회 ¦ xset q
+  xhost ¦ X 접근 제어 ¦ xhost
+  xauth ¦ X 인증 ¦ xauth list
+  xdpyinfo / xwininfo ¦ 디스플레이 / 윈도우 정보 ¦ xdpyinfo / xwininfo
+! X 명령은 X11 기준입니다. Wayland에서는 적용 범위가 달라집니다.
+@ vi / Vim 편집기
+* i / a / I / A ¦ 입력 모드. 커서 앞/뒤, 첫 비공백 앞, 줄 끝 ¦ i
+  o / O ¦ 아래 / 위 새 줄 입력 ¦ o
+* Esc ¦ 일반 모드로 돌아가기 ¦ Esc
+  h / j / k / l ¦ 왼쪽 / 아래 / 위 / 오른쪽 이동 ¦ h
+  0 / ^ / $ ¦ 줄 맨 앞 / 첫 비공백 / 줄 끝 ¦ $
+  w / b ¦ 다음 / 이전 단어 ¦ w
+  gg / G / 10G ¦ 첫 줄(Vim) / 마지막 줄 / 10번째 줄 ¦ 10G
+* x / dd / 3dd ¦ 문자 삭제 / 한 줄 / 세 줄 삭제 ¦ dd
+* yy / 3yy ¦ 한 줄 / 세 줄 복사 ¦ yy
+* p / P ¦ 뒤·아래 / 앞·위에 붙여넣기 ¦ p
+* u / Ctrl+r ¦ 실행 취소 / 다시 실행(Vim) ¦ u
+  r / R ¦ 한 문자 교체 / 덮어쓰기 ¦ r
+  J / . ¦ 다음 줄과 합치기 / 직전 변경 반복 ¦ .
+* /문자열 / ?문자열 ¦ 앞으로 / 뒤로 검색 ¦ /error
+  n / N ¦ 같은 방향 다음 / 반대 방향 ¦ n
+* :s/old/new/ ¦ 현재 줄 첫 일치 치환 ¦ :s/old/new/
+* :s/old/new/g ¦ 현재 줄 모든 일치 치환 ¦ :s/old/new/g
+* :%s/old/new/g ¦ 전체 파일 치환. gc는 확인하며 치환 ¦ :%s/old/new/gc
+* :w / :q / :wq / :q! ¦ 저장 / 종료 / 저장 후 종료 / 변경 버리고 종료 ¦ :wq
+  :w 파일 ¦ 다른 이름으로 저장 ¦ :w backup.txt
+  :set nu / :set nonu / :set ic ¦ 줄 번호 표시·숨김 / 대소문자 무시 ¦ :set nu
+  :!명령 / :r 파일 ¦ 외부 명령 실행 / 파일 내용 삽입 ¦ :!ls
+@ Emacs·nano 편집기
+  C-x C-f / C-x C-s / C-x C-c ¦ Emacs 파일 열기 / 저장 / 종료 ¦ C-x C-s
+  C-g / C-a / C-e ¦ 취소 / 줄 처음 / 줄 끝 ¦ C-a
+  C-k / C-y ¦ 줄 끝까지 잘라내기 / 붙여넣기 ¦ C-k
+  C-s / C-r / M-x ¦ 앞으로 검색 / 뒤로 검색 / 명령 이름 실행 ¦ C-s
+  Ctrl+O / Ctrl+X ¦ nano 저장 / 종료 ¦ Ctrl+O
+  Ctrl+W / Ctrl+K / Ctrl+U ¦ nano 검색 / 줄 잘라내기 / 붙이기 ¦ Ctrl+W
+  Ctrl+\ ¦ nano 치환 ¦ Ctrl+\
+! Emacs C-는 Ctrl, M-은 보통 Alt 또는 Esc 조합입니다.
+@ 기타 유틸리티·체크섬
+  clear / reset ¦ 화면 정리 / 터미널 초기화 ¦ clear
+  tty ¦ 현재 터미널 장치 ¦ tty
+  stty ¦ 터미널 설정 ¦ stty -a
+  tput ¦ 터미널 기능 ¦ tput cols
+  script ¦ 터미널 세션 기록 ¦ script session.log
+  time ¦ 실행 시간 ¦ time ls
+  seq ¦ 수열 출력 ¦ seq 1 10
+  yes ¦ 문자열 반복 ¦ yes
+  true / false ¦ 성공 / 실패 상태 반환 ¦ true
+  expr ¦ 식 평가 ¦ expr 3 + 5
+  bc ¦ 계산 ¦ echo 'scale=2; 10/3' | bc
+  factor ¦ 소인수분해 ¦ factor 120
+  md5sum / sha256sum ¦ MD5 / SHA-256 체크섬 ¦ sha256sum file.txt
+  cksum ¦ 체크섬·바이트 수 ¦ cksum file.txt
+  base64 ¦ Base64 인코딩·디코딩 ¦ base64 -d encoded.txt
+! Base64는 인코딩 방식입니다.
+</script>
+<script id="path-data" type="text/plain">
+/etc/passwd¦사용자 기본 정보 → useradd, usermod, getent
+/etc/shadow¦암호 해시·만료 → passwd, chage
+/etc/group¦그룹 정보 → groupadd, gpasswd
+/etc/gshadow¦그룹 보안 → gpasswd
+/etc/skel/¦새 홈 기본 파일 → useradd -m
+/etc/default/useradd¦사용자 기본값 → useradd -D
+/etc/login.defs¦계정 기본 정책
+/etc/sudoers¦sudo 권한 → visudo
+/etc/fstab¦마운트 설정 → mount, findmnt
+/etc/mtab¦마운트 정보, 현대 환경에서는 링크인 경우 많음
+/proc/mounts¦커널 마운트 정보
+/proc/cpuinfo¦CPU 정보 → lscpu
+/proc/meminfo¦메모리 → free
+/proc/partitions¦파티션 → lsblk
+/proc/mdstat¦RAID → mdadm
+/etc/hosts¦정적 호스트 매핑 → getent hosts
+/etc/resolv.conf¦DNS 리졸버 → dig, nslookup
+/etc/nsswitch.conf¦이름 서비스 조회 순서 → getent
+/etc/hostname¦호스트 이름 → hostnamectl
+/etc/services¦서비스·포트 매핑 → getent services
+/etc/ssh/sshd_config¦SSH 서버 설정
+/etc/crontab¦시스템 반복 작업
+/var/spool/cron/ 계열¦사용자 crontab
+/etc/profile¦로그인 셸 시스템 설정
+~/.bash_profile¦Bash 로그인 사용자 설정 후보
+~/.bashrc¦Bash 대화형 비로그인 설정
+/etc/sysctl.conf¦커널 매개변수
+/etc/exports¦NFS 설정 → exportfs
+/etc/samba/smb.conf¦Samba 설정 → testparm
+</script>
+<script id="compare-data" type="text/plain">
+find / grep¦파일 이름·속성 탐색 / 파일 내용 패턴 검색
+find / locate¦실제 탐색 / 미리 만든 DB 검색
+which / whereis / type¦PATH 실행 파일 / 실행 파일·소스·매뉴얼 / 내장·별칭까지 구별
+df / du¦파일 시스템 공간 / 파일·디렉터리 공간
+ps / top¦조회 시점 목록 / 갱신 화면
+jobs / ps¦현재 셸 작업 / 프로세스 조회
+kill / killall¦PID 등 지정 / 이름 지정
+nice / renice¦시작 시 nice 값 / 실행 중 변경
+bg / fg¦백그라운드 재개 / 포그라운드 전환
+chmod / chown¦권한 / 소유자·그룹
+chgrp / newgrp¦파일 그룹 / 셸 그룹 변경
+useradd -g / -G¦기본 그룹 / 보조 그룹
+su / su -¦전환 / 로그인 환경 구성 전환
+sort / uniq¦정렬 / 인접 중복 처리
+wc -c / -m¦바이트 / 문자
+tar / gzip¦묶기 / 압축
+rpm -i / -U / -F¦설치 / 업그레이드 또는 설치 / 설치된 패키지만 업그레이드
+apt update / upgrade¦패키지 목록 갱신 / 설치 패키지 업그레이드
+systemctl start / enable¦지금 실행 / 자동 시작 설정
+reload / daemon-reload¦서비스 설정 / systemd 유닛 정의 다시 읽기
+insmod / modprobe¦파일 로드 / 의존성 고려
+at / cron¦일회 실행 / 반복 실행
+ssh -p / scp -P¦접속 포트 옵션의 대소문자
+mtime / ctime¦데이터 수정 시간 / inode 상태 변경 시간
+하드 링크 / 심볼릭 링크¦동일 inode의 여러 이름 / 대상 경로를 저장한 별도 inode
+</script>
+<script id="practice-data" type="text/plain">
+설정 파일 검색¦find /etc -type f -name '*.conf'
+100MiB 초과 파일¦find . -type f -size +100M
+주석·빈 줄 제외¦grep -Ev '^[[:space:]]*(#|$)' config.conf
+오류 검색¦grep -in 'error' app.log
+로그 추적¦tail -F app.log
+계정 이름 추출¦cut -d: -f1 /etc/passwd
+사용자 정보¦id student
+디렉터리 자체 권한¦ls -ld /home/student
+정확히 777 권한¦find /data -perm 0777
+SetUID 일반 파일¦find /usr/bin -type f -perm -4000
+중복 개수¦sort names.txt | uniq -c
+숫자 정렬¦sort -n scores.txt
+쉼표 기준 첫 필드¦cut -d, -f1 data.csv
+공백 기준 두 번째 필드¦awk '{print $2}' data.txt
+치환 결과 출력¦sed 's/old/new/g' data.txt
+시스템 확인¦df -hT; df -i; du -sh /var/log; free -h
+네트워크 확인¦ss -tulnp; ip route show
+서비스 로그 최근 50개¦journalctl -u sshd -n 50
+</script>
+<script id="learn-data" type="text/plain">
+파일·디렉터리¦pwd cd ls mkdir cp mv rm ln
+내용·검색¦cat less head tail find grep
+권한·계정¦chmod chown chgrp umask useradd usermod passwd
+프로세스¦ps top kill nice renice jobs fg bg
+셸¦export alias history source 파이프·리다이렉션
+압축·패키지¦tar gzip xz rpm dnf dpkg apt
+디스크·서비스¦df du mount fsck systemctl journalctl
+네트워크¦ip ss ping dig ssh scp curl
+편집·예약¦vi crontab at
+심화¦LVM RAID Quota SELinux 방화벽 서버 서비스
+</script>
+<script>
+const categories = [];
+const labels = {'*':['core','★ 핵심'],'+':['deep','심화'],'~':['old','구형'],' ':['basic','기본·보충']};
+const content = document.getElementById('content');
+const toc = document.getElementById('toc');
+function element(tag, className, value){
+  const el=document.createElement(tag); if(className)el.className=className;
+  if(value!==undefined)el.textContent=value;
+  return el;
+}
+function addLink(id,title){
+  const a=element('a','',title);a.href='#'+id;toc.append(a);
+}
+function copyExample(value){
+  const wrapper=element('div','example');wrapper.append(element('code','',value));
+  const button=element('button','copy','복사');
+  button.type='button';
+  button.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(value);button.textContent='복사됨';}
+    catch{const range=document.createRange();range.selectNodeContents(wrapper.firstChild);const selection=getSelection();selection.removeAllRanges();selection.addRange(range);button.textContent='선택됨';}
+    setTimeout(()=>button.textContent='복사',1400);
+  });
+  wrapper.append(button); return wrapper;
+}
+for(const line of document.getElementById('command-data').textContent.split('\n')){
+  if(!line.trim())continue;
+  if(line.startsWith('@ ')){categories.push({name:line.slice(2),rows:[],notes:[]});continue;}
+  const current=categories[categories.length-1];
+  if(line.startsWith('! ')){current.notes.push(line.slice(2));continue;}
+  const mark=line[0];
+  const [command,description,example]=line.slice(mark===' '?2:1).trim().split('¦').map(x=>x.trim());
+  current.rows.push({command,description,example,type:labels[mark]?.[0]||'basic',label:labels[mark]?.[1]||'기본·보충'});
+}
+const records=[];
+categories.forEach((category,index)=>{
+  const id='section-'+(index+1);
+  const number=String(index+1).padStart(2,'0');
+  const section=element('section','section');section.id=id;
+  section.append(element('div','section-num',number+' / COMMANDS'),element('h2','',category.name));
+  const wrap=element('div','table-wrap'),table=element('table'),head=element('thead'),tr=element('tr');
+  ['명령어','용도 · 핵심 옵션','실행 예시'].forEach(v=>tr.append(element('th','',v)));
+  head.append(tr);table.append(head);const body=element('tbody');
+  category.rows.forEach(record=>{
+    const row=element('tr'),name=element('td','');
+    name.append(element('code','cmd',record.command),element('span','status'));
+    name.lastChild.append(element('span','tag '+record.type,record.label));
+    const example=element('td','');if(record.example)example.append(copyExample(record.example));
+    row.append(name,element('td','',record.description),example);
+    body.append(row);records.push({...record,row,section,category:category.name});
+  });
+  table.append(body);wrap.append(table);section.append(wrap);
+  category.notes.forEach(note=>section.append(element('div','note',note)));
+  content.append(section);addLink(id,number+'. '+category.name);
+});
+const extras=[['paths','주요 설정 파일'],['compare','유사 명령 비교'],['practice','실전 명령어'],['learning','학습 순서'],['sources','참고 자료']];
+extras.forEach(x=>addLink(...x));
+function getData(id){return document.getElementById(id).textContent.trim().split('\n').map(x=>x.split('¦'))}
+getData('path-data').forEach(([name,desc])=>{
+  const item=element('div','path');item.append(element('code','',name),element('p','',desc));document.getElementById('pathGrid').append(item);
+});
+getData('compare-data').forEach(([name,desc])=>{
+  const row=element('tr');row.append(element('td','',name),element('td','',desc));document.getElementById('compareBody').append(row);
+});
+getData('practice-data').forEach(([name,example])=>{
+  const item=element('div','path');item.style.margin='8px 0';item.append(element('h3','',name),copyExample(example));document.getElementById('practiceRows').append(item);
+});
+getData('learn-data').forEach(([name,desc],index)=>{
+  const item=element('div','stage');item.append(element('strong','',(index+1)+'. '+name),element('span','',desc));document.getElementById('learnGrid').append(item);
+});
+let activeFilter='all';
+const search=document.getElementById('search');
+function filter(){
+  const query=search.value.trim().toLowerCase();
+  let visible=0;const sections=new Set();
+  records.forEach(record=>{
+    const match=(activeFilter==='all'||record.type===activeFilter)&&(!query||[record.command,record.description,record.example,record.category].join(' ').toLowerCase().includes(query));
+    record.row.classList.toggle('hidden',!match);
+    if(match){visible++;sections.add(record.section);}
+  });
+  content.querySelectorAll('section').forEach(s=>s.classList.toggle('hidden',!sections.has(s)));
+  document.querySelectorAll('.extra').forEach(s=>s.classList.toggle('hidden',Boolean(query)||activeFilter!=='all'));
+  document.getElementById('empty').style.display=visible?'none':'block';
+  document.getElementById('count').textContent=visible+' / '+records.length+' 항목';
+}
+search.addEventListener('input',filter);
+document.querySelectorAll('#filters button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    activeFilter=button.dataset.filter;
+    document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b===button));filter();
+  });
+});
+document.getElementById('clear').addEventListener('click',()=>{
+  search.value='';document.querySelector('[data-filter="all"]').click();search.focus();
+});
+filter();
+</script>
+</body>
+</html>
